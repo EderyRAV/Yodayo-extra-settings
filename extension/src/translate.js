@@ -193,10 +193,14 @@
 
   /** Yodayo rejects any edit longer than 4096 characters (measured: 4096 saves, 4097 fails). */
   const MAX_LEN = 4096;
+  // The site's error toast follows the site's language ("Couldn't edit this message" / "No se pudo editar este mensaje"),
+  // so known wordings are matched, and any other new toast that shows up while the editor stays open counts too.
   const TOAST_SEL = '[role="alert"],[role="status"],[class*="toast" i]';
-  const rejectToasts = () => [...document.querySelectorAll(TOAST_SEL)].filter((n) => /couldn.?t edit/i.test(n.textContent));
-  const dismissRejectToasts = () => rejectToasts().forEach((toast) => {
-    [...toast.querySelectorAll('button')].find((b) => /dismiss/i.test(b.textContent))?.click();
+  const REJECT_TEXT = /couldn.?t edit|no se pudo editar|impossible de modifier|nicht bearbeitet|n[aã]o foi poss[ií]vel editar/i;
+  const DISMISS_TEXT = /dismiss|cerrar|close|fermer|schlie|fechar/i;
+  const toastNodes = () => [...document.querySelectorAll(TOAST_SEL)];
+  const dismissToasts = (nodes) => nodes.forEach((toast) => {
+    [...toast.querySelectorAll('button')].find((b) => DISMISS_TEXT.test(b.textContent))?.click();
   });
   const norm = (s) => String(s).replace(/\s+/g, ' ').trim();
 
@@ -224,12 +228,22 @@
 
     const ok = findBtnByPath(item, CHECK_D);
     if (!ok) throw new YXError('NO_CHECK', t('err.noCheck'));
-    dismissRejectToasts();
+    const baseline = new Set(toastNodes());
+    dismissToasts(toastNodes().filter((n) => REJECT_TEXT.test(n.textContent)));
+    const t0 = performance.now();
     ok.click();
-    const outcome = await YX.waitFor(() => (rejectToasts().length ? 'rejected' : !findEditTA(item) ? 'closed' : null), { timeout: 9000, interval: 100 });
+    const freshToasts = () => toastNodes().filter((n) => !baseline.has(n) && n.textContent.trim());
+    const outcome = await YX.waitFor(() => {
+      if (!findEditTA(item)) return 'closed'; // saved: the editor closes
+      const fresh = freshToasts();
+      if (fresh.some((n) => REJECT_TEXT.test(n.textContent))) return 'rejected';
+      if (fresh.length && performance.now() - t0 > 1500) return 'rejected'; // some other error toast and the editor is still open
+      return null;
+    }, { timeout: 9000, interval: 100 });
     if (outcome === 'rejected') {
+      const shown = freshToasts();
       await cancelEdit(card); // the message did not change: close the editor, the translation stays in the window
-      dismissRejectToasts();
+      dismissToasts(shown);
       throw new YXError('REJECTED', t('err.rejected', { n: text.length, max: MAX_LEN }));
     }
     if (!outcome) throw new YXError('SAVE_FAILED', t('err.saveFailed'));

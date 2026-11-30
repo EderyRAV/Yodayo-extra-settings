@@ -7,6 +7,7 @@ Ideas, not promises. Open an [issue](https://github.com/EderyRAV/Yodayo-extra-se
 - ✅ Guided translation with undo and the 4096-character limit handled (1.0)
 - ✅ English and Spanish interface, switchable live (1.1)
 - ✅ Packages for Chromium browsers and Firefox on Windows, macOS and Linux (1.1)
+- ✅ moescape.ai support, including its Spanish `/es/` site (1.2)
 
 ## Next
 - **Choose the target language** of the translation prompt (today the default prompt translates into the interface

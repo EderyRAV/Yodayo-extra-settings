@@ -4,7 +4,7 @@
     "description": "Nombre de la extensión"
   },
   "extDescription": {
-    "message": "Ajustes extra para los chats de Yodayo: traducción fácil de mensajes y fondo e imagen del chat personalizados por chat.",
+    "message": "Ajustes extra para los chats de Yodayo y Moescape: traducción fácil de mensajes y fondo e imagen del chat personalizados por chat.",
     "description": "Descripción de la extensión (máx. 132 caracteres)"
   }
 }

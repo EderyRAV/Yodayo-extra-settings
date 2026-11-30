@@ -10,7 +10,7 @@
     try { prev.dispose(); } catch (e) { /* noop */ }
   }
 
-  const YX = (globalThis.__YX = { version: '1.1.0', _disposers: [] });
+  const YX = (globalThis.__YX = { version: '1.2.0', _disposers: [] });
   YX.onDispose = (fn) => YX._disposers.push(fn);
   YX.dispose = () => {
     YX._disposers.splice(0).forEach((fn) => { try { fn(); } catch (e) { /* noop */ } });

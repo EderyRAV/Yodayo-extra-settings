@@ -34,7 +34,7 @@ Descarga los archivos desde la [página de Releases](https://github.com/EderyRAV
 
 3. Activa el **Modo de desarrollador** (interruptor arriba a la derecha; en Edge está en la barra lateral izquierda).
 4. Pulsa **Cargar descomprimida** y elige la carpeta `yodayo-extra-settings` (la que contiene `manifest.json`).
-5. Abre un chat de Yodayo (`https://yodayo.com/tavern/chat/…`) y **recarga la página** (F5 / Cmd+R).
+5. Abre un chat de Yodayo o de Moescape (`https://yodayo.com/tavern/chat/…` o `https://moescape.ai/es/tavern/chat/…`) y **recarga la página** (F5 / Cmd+R).
 
 Verás un pequeño **botón de deslizadores** en el borde izquierdo de la pantalla y un **botón 🌐** junto al menú ⋯ de
 cada mensaje. El idioma sigue al de tu navegador; puedes cambiarlo en el desplegable de la cabecera del panel.
@@ -47,7 +47,7 @@ de la extensión en la página de extensiones y refresca Yodayo. Tus ajustes e i
 - Chrome/Edge pueden mostrar un aviso de "Desactivar extensiones en modo desarrollador" al abrir el navegador: ciérralo.
 - **No borres ni muevas la carpeta** mientras la extensión esté instalada: el navegador lee los archivos desde ahí.
 - Linux con navegador Snap/Flatpak: deja la carpeta dentro de tu carpeta personal, porque el sandbox no puede leer otros sitios.
-- Todo se guarda en local, en tu navegador. La extensión no hace peticiones de red y solo funciona en `yodayo.com`.
+- Todo se guarda en local, en tu navegador. La extensión no hace peticiones de red y solo funciona en `yodayo.com` y `moescape.ai`.
 
 ---
 

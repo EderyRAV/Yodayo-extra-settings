@@ -6,13 +6,13 @@
 
 > 🇪🇸 ¿Prefieres español? Lee el [README en español](README.es.md).
 
-A small browser extension that adds a few quality-of-life tools to the **Tavern chats on [yodayo.com](https://yodayo.com)**:
+A small browser extension that adds a few quality-of-life tools to the **Tavern chats on [yodayo.com](https://yodayo.com) and [moescape.ai](https://moescape.ai)** (the same platform, including the `/es/` Spanish version of Moescape):
 
 - 🌐 **Easy translation** of a character's messages: copy a ready-made prompt, paste your AI's translation back, and the extension edits and saves the message for you.
 - 🖼️ **Your own background** for each chat, with *cover / full / stretch* fitting, zoom and position, so the background is never cropped the wrong way again.
 - 🧑‍🎤 **Your own chat image** (the character picture) for each chat, with zoom, position and flip, or hide it entirely.
 
-Everything is stored **locally in your browser**. The extension only runs on yodayo.com, has no server, no analytics and makes no network requests of its own.
+Everything is stored **locally in your browser**. The extension only runs on yodayo.com and moescape.ai, has no server, no analytics and makes no network requests of its own.
 
 > **Unofficial project.** It is not made, endorsed or supported by Yodayo / Moescape. Yodayo can change its website at any
 > time and that may break the extension until it is updated — please [open an issue](https://github.com/EderyRAV/Yodayo-extra-settings/issues) if it does.
@@ -36,7 +36,7 @@ It is the same file on **Windows, macOS and Linux**.
 
 **Chromium browsers, in short:** extract the zip → open the extensions page (`chrome://extensions`, `brave://extensions`,
 `edge://extensions`…) → turn on **Developer mode** → **Load unpacked** → pick the extracted `yodayo-extra-settings` folder →
-reload Yodayo.
+reload Yodayo / Moescape.
 
 Step-by-step guides with the extensions address of each browser and OS-specific notes:
 **[English](docs/INSTALL.en.md)** · **[Español](docs/INSTALL.es.md)** (the same guides are also inside every zip and in the release notes).
@@ -47,13 +47,20 @@ which this project does not do.
 
 ## How to use it
 
-Open any Yodayo chat. A small **sliders button** appears on the left edge of the page; click it to open the panel.
+Open any chat on Yodayo or Moescape. A small **sliders button** appears on the left edge of the page; click it to open the panel.
 Everything you change applies **only to that chat**.
 
 ### Background
 Tick *Customize this chat's background*, then **upload** an image (or copy one and press **Paste**).
 Choose how it fits: **Cover** (fills the screen, may crop), **Full** (always fully visible) or **Stretch**, and adjust
 zoom and position. *Remove mine* gives you back the site's original.
+
+You don't need your own picture to fix a cropped background: turn the option on and play with *Zoom* and *Position*
+on the site's original image. Same chat, same picture:
+
+| The site's background as it comes | Zoom 50 %, Position X 0 % |
+|---|---|
+| ![A chat whose background shows only a part of the picture](docs/images/background-before.png) | ![The same chat with the whole picture visible](docs/images/background-after.png) |
 
 ### Chat image
 Same idea for the character picture that some chats show next to the conversation: replace it with your own, move it,
@@ -92,7 +99,7 @@ Pull requests with new languages are very welcome.
 
 | Permission | Why |
 |---|---|
-| `https://yodayo.com/*`, `https://www.yodayo.com/*` | The only sites the extension runs on. |
+| `https://yodayo.com/*`, `https://www.yodayo.com/*`, `https://moescape.ai/*`, `https://www.moescape.ai/*` | The only sites the extension runs on. |
 | `storage`, `unlimitedStorage` | Saves your per-chat settings and your images (as data) in your browser. |
 | `clipboardWrite` | The "Copy prompt + message" button. |
 | `clipboardRead` | The "Paste" button that takes an image from your clipboard for the background / chat image. |
@@ -107,7 +114,7 @@ No data leaves your browser. There are no remote scripts, no analytics and no ac
   (its ⋯ menu only has *Branch from here* and *Copy*). The extension warns you; it cannot translate that message.
 - **Yodayo updates.** The extension reads the page's structure (see [`docs/yodayo-dom.md`](docs/yodayo-dom.md)); a redesign can break it.
 - Your images are stored in the browser, so they are not shared between browsers or computers, and clearing the
-  extension's data removes them.
+  extension's data removes them. Settings are saved per chat, so a chat you customize on yodayo.com is also customized on moescape.ai.
 
 ## Development
 

@@ -11,6 +11,20 @@ Site CSP: `img-src 'self' blob: data: *.yodayo.com …`, `style-src 'unsafe-inli
 → your own images (data URLs) and inline styles work; you **cannot** load anything from `http://localhost`.
 This is also why the extension stores images as data URLs.
 
+## moescape.ai
+
+[moescape.ai](https://moescape.ai) is the same app as yodayo.com (same Next.js build, same markup and CSS classes, same
+backend: a chat has the same id on both sites). Measured on 2026-11-30:
+
+- Chat URLs are `/tavern/chat/<uuid>` and, in the Spanish version of the site, `/es/tavern/chat/<uuid>`. `YX.chatId()` is not
+  anchored to the start of the path, so both work.
+- The site's own texts follow the site's language: the ⋯ menu reads *Editar · Crear rama desde aquí · Copiar* on `/es/`.
+  The extension recognises *Edit* by its pencil icon first and by the word (English, Spanish and a few more) second.
+- The error toast follows the language too: *"Couldn't edit this message"* / *"No se pudo editar este mensaje. Inténtalo de nuevo"*
+  (with a *Dismiss* / *Cerrar* button). `applyText` therefore also treats any new toast that appears while the editor stays
+  open as a rejection.
+- The "first message has no *Edit*" case (below) happens on both sites for the same chat.
+
 ## Background ("fondo" in the code)
 
 `<main class="fixed … bg-primaryBg">` starts with two `<div class="absolute inset-0 z-[-1] …">` layers whose

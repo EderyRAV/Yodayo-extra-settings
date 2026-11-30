@@ -2,6 +2,18 @@
 
 Each version has an English (`EN`) and a Spanish (`ES`) block; the release notes are built from them.
 
+## [1.2.0] - 2026-11-30
+
+### EN
+- **Works on moescape.ai too** (including the Spanish `/es/` version of the site): background, chat image and translation, with the same per-chat settings as on yodayo.com.
+- README: before/after screenshots of a cropped background fixed with Zoom 50 % and Position X 0 %.
+- Detects the site's "couldn't edit" error in any language (it used to recognise only the English text), so a rejected save is reported right away instead of after a timeout.
+
+### ES
+- **Funciona también en moescape.ai** (incluida la versión en español `/es/` del sitio): fondo, imagen del chat y traducción, con los mismos ajustes por chat que en yodayo.com.
+- README: capturas antes/después de un fondo cortado arreglado con Zoom 50 % y Posición X 0 %.
+- Detecta el error «no se pudo editar» del sitio en cualquier idioma (antes solo reconocía el texto en inglés), así que un guardado rechazado se avisa al instante y no tras una espera.
+
 ## [1.1.0] - 2026-11-30
 
 ### EN

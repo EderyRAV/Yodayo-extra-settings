@@ -6,13 +6,13 @@
 
 > 🇬🇧 Read this in English: [README.md](README.md).
 
-Una pequeña extensión para el navegador que añade herramientas útiles a los **chats de Tavern en [yodayo.com](https://yodayo.com)**:
+Una pequeña extensión para el navegador que añade herramientas útiles a los **chats de Tavern en [yodayo.com](https://yodayo.com) y [moescape.ai](https://moescape.ai)** (la misma plataforma, incluida la versión en español `/es/` de Moescape):
 
 - 🌐 **Traducción fácil** de los mensajes de un personaje: copias un prompt ya preparado, pegas la traducción de tu IA y la extensión edita y guarda el mensaje por ti.
 - 🖼️ **Tu propio fondo** para cada chat, con ajuste *cubrir / completa / estirar*, zoom y posición, para que el fondo nunca vuelva a verse cortado.
 - 🧑‍🎤 **Tu propia imagen del chat** (la del personaje) en cada chat, con zoom, posición y volteo, o puedes ocultarla.
 
-Todo se guarda **localmente en tu navegador**. La extensión solo funciona en yodayo.com, no tiene servidor ni analíticas y no hace conexiones de red por su cuenta.
+Todo se guarda **localmente en tu navegador**. La extensión solo funciona en yodayo.com y moescape.ai, no tiene servidor ni analíticas y no hace conexiones de red por su cuenta.
 
 > **Proyecto no oficial.** No está hecho, respaldado ni soportado por Yodayo / Moescape. Yodayo puede cambiar su web en cualquier
 > momento y eso puede romper la extensión hasta que se actualice: si pasa, [abre un issue](https://github.com/EderyRAV/Yodayo-extra-settings/issues).
@@ -36,7 +36,7 @@ Es el mismo archivo en **Windows, macOS y Linux**.
 
 **Navegadores Chromium, en corto:** extrae el zip → abre la página de extensiones (`chrome://extensions`, `brave://extensions`,
 `edge://extensions`…) → activa el **Modo de desarrollador** → **Cargar descomprimida** → elige la carpeta `yodayo-extra-settings` extraída →
-recarga Yodayo.
+recarga Yodayo / Moescape.
 
 Guías paso a paso con la dirección de extensiones de cada navegador y notas por sistema operativo:
 **[English](docs/INSTALL.en.md)** · **[Español](docs/INSTALL.es.md)** (las mismas guías vienen dentro de cada zip y en las notas de la versión).
@@ -47,13 +47,20 @@ convertidas con Xcode, algo que este proyecto no hace.
 
 ## Cómo se usa
 
-Abre cualquier chat de Yodayo. Aparece un pequeño **botón de controles** en el borde izquierdo de la página; púlsalo para abrir el panel.
+Abre cualquier chat de Yodayo o de Moescape. Aparece un pequeño **botón de controles** en el borde izquierdo de la página; púlsalo para abrir el panel.
 Todo lo que cambies se aplica **solo a ese chat**.
 
 ### Fondo
 Marca *Personalizar el fondo de este chat* y **sube** una imagen (o copia una y pulsa **Pegar**).
 Elige cómo se ajusta: **Cubrir** (llena la pantalla, puede recortar), **Completa** (se ve siempre entera) o **Estirar**, y ajusta
 el zoom y la posición. *Quitar la mía* te devuelve el original del sitio.
+
+No necesitas una imagen propia para arreglar un fondo cortado: activa la opción y juega con *Zoom* y *Posición* sobre la
+imagen original del sitio. Mismo chat, misma imagen:
+
+| El fondo del sitio tal cual viene | Zoom 50 %, Posición X 0 % |
+|---|---|
+| ![Un chat cuyo fondo solo muestra una parte de la imagen](docs/images/background-before.png) | ![El mismo chat con la imagen completa a la vista](docs/images/background-after.png) |
 
 ### Imagen del chat
 Lo mismo para la imagen del personaje que algunos chats muestran junto a la conversación: cámbiala por la tuya, muévela,
@@ -92,7 +99,7 @@ Los pull requests con idiomas nuevos son muy bienvenidos.
 
 | Permiso | Para qué |
 |---|---|
-| `https://yodayo.com/*`, `https://www.yodayo.com/*` | Los únicos sitios donde se ejecuta la extensión. |
+| `https://yodayo.com/*`, `https://www.yodayo.com/*`, `https://moescape.ai/*`, `https://www.moescape.ai/*` | Los únicos sitios donde se ejecuta la extensión. |
 | `storage`, `unlimitedStorage` | Guarda tus ajustes por chat y tus imágenes (como datos) en tu navegador. |
 | `clipboardWrite` | El botón «Copiar prompt + mensaje». |
 | `clipboardRead` | El botón «Pegar» que toma una imagen de tu portapapeles para el fondo / la imagen del chat. |
@@ -107,7 +114,7 @@ Ningún dato sale de tu navegador. No hay scripts remotos, ni analíticas, ni cu
   (su menú ⋯ solo tiene *Branch from here* y *Copy*). La extensión te avisa; ese mensaje no se puede traducir.
 - **Actualizaciones de Yodayo.** La extensión lee la estructura de la página (ver [`docs/yodayo-dom.md`](docs/yodayo-dom.md), en inglés); un rediseño puede romperla.
 - Tus imágenes se guardan en el navegador, así que no se comparten entre navegadores u ordenadores, y borrar los datos de la
-  extensión las elimina.
+  extensión las elimina. Los ajustes se guardan por chat, así que un chat que personalices en yodayo.com también queda personalizado en moescape.ai.
 
 ## Desarrollo
 

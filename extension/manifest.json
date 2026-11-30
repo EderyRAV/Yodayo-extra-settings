@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extName__",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "__MSG_extDescription__",
   "default_locale": "en",
   "homepage_url": "https://github.com/EderyRAV/Yodayo-extra-settings",
@@ -11,10 +11,10 @@
     "128": "icons/icon128.png"
   },
   "permissions": ["storage", "unlimitedStorage", "clipboardRead", "clipboardWrite"],
-  "host_permissions": ["https://yodayo.com/*", "https://www.yodayo.com/*"],
+  "host_permissions": ["https://yodayo.com/*", "https://www.yodayo.com/*", "https://moescape.ai/*", "https://www.moescape.ai/*"],
   "content_scripts": [
     {
-      "matches": ["https://yodayo.com/*", "https://www.yodayo.com/*"],
+      "matches": ["https://yodayo.com/*", "https://www.yodayo.com/*", "https://moescape.ai/*", "https://www.moescape.ai/*"],
       "js": [
         "src/core.js",
         "src/i18n.js",
