@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_extName__",
+  "version": "1.1.0",
+  "description": "__MSG_extDescription__",
+  "default_locale": "en",
+  "homepage_url": "https://github.com/EderyRAV/Yodayo-extra-settings",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": ["storage", "unlimitedStorage", "clipboardRead", "clipboardWrite"],
+  "host_permissions": ["https://yodayo.com/*", "https://www.yodayo.com/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://yodayo.com/*", "https://www.yodayo.com/*"],
+      "js": [
+        "src/core.js",
+        "src/i18n.js",
+        "src/locales/en.js",
+        "src/locales/es.js",
+        "src/visuals.js",
+        "src/translate.js",
+        "src/ui.js",
+        "src/main.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

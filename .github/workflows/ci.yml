@@ -1,0 +1,16 @@
+name: CI
+
+# Runs the checks (manifest, locale parity, JavaScript syntax) and a full build on every push and pull request.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # ubuntu-latest already ships Python 3 and Node.js, which is all tools/build.py needs.
+      - name: Check and build
+        run: python3 tools/build.py

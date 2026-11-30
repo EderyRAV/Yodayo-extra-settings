@@ -1,0 +1,12 @@
+# Build output (the zips are published as GitHub release assets, not committed)
+dist/
+
+# Python
+__pycache__/
+*.pyc
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

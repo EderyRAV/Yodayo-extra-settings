@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mock chat (test fixture)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--
+  A tiny imitation of Yodayo's chat page, only for testing the extension without logging in anywhere.
+  It reproduces the parts the extension relies on (see docs/yodayo-dom.md): the two background layers,
+  the chat-image container, the virtualized message list, the ⋯ menu, the editor with ✕ / ✓ and the
+  4096-character limit. All artwork is generated here; nothing comes from Yodayo.
+
+  Serve the repo root and open /tests/fixture/mock-chat.html:   python -m http.server 8777
+  The extension's scripts are loaded straight from /extension/src (outside a real extension the
+  settings fall back to localStorage). The page rewrites its own URL to /tavern/chat/<id> like the real site.
+-->
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#151820;color:#e8eaf0;font:14px/1.4 system-ui,Segoe UI,Roboto,sans-serif}
+  main{position:fixed;left:0;top:0;width:100%;height:100%;max-height:100vh;background:#151820;overflow:hidden}
+  .absolute{position:absolute}.fixed{position:fixed}.relative{position:relative}
+  .inset-0{inset:0}.pointer-events-none{pointer-events:none}.overflow-hidden{overflow:hidden}
+  .blur-xl{filter:blur(24px)}
+  .bg-cover{background-size:cover}.bg-center{background-position:center}.bg-left{background-position:left}.bg-no-repeat{background-repeat:no-repeat}
+  .layer{z-index:-1}
+  nav{position:fixed;left:0;right:0;top:0;height:64px;display:flex;align-items:center;justify-content:center;font-weight:700;z-index:40;
+      background:linear-gradient(to bottom,rgba(0,0,0,.7),transparent)}
+  section.container{position:relative;height:100%;padding:0 8px}
+  section.container > div.relative{position:relative;height:100%;width:100%}
+  /* chat-image container: left half in landscape, below the top bar */
+  .imgbox{position:absolute;top:64px;bottom:0;left:0;width:50%}
+  .imgwrap{position:absolute;inset:0;display:flex;justify-content:center}
+  .imgwrap img{height:100%;width:auto;object-fit:contain;object-position:bottom;margin:0 auto}
+  .shade{position:fixed;left:0;right:0;bottom:0;height:50%;background:linear-gradient(to bottom,transparent,rgba(0,0,0,.8))}
+  .chatcol{position:absolute;right:0;bottom:16px;top:72px;width:52%;max-width:640px;z-index:10;display:flex;flex-direction:column;gap:12px}
+  .scroller{flex:1;overflow:auto;padding:0 8px}
+  .row{display:flex;align-items:flex-end;gap:8px;margin-right:12px}
+  .rounded-xl.border{position:relative;display:flex;width:100%;border-radius:14px;border:1px solid transparent;padding:4px 12px 8px;
+      background:rgba(0,0,0,.85);backdrop-filter:blur(4px);color:rgba(232,234,240,.92)}
+  .rounded-xl.border.editing{border-color:#f597e8}
+  .card-in{width:100%}
+  .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-size:12px;opacity:.9}
+  .head a{color:#aab;text-decoration:none}
+  .gap-4{display:flex;align-items:center;gap:16px}
+  .drop-shadow{color:#9aa3b5}
+  .drop-shadow button,.sidebtns button{background:none;border:0;color:inherit;cursor:pointer;width:24px;height:24px;padding:0}
+  .sidebtns{display:flex;gap:16px;align-self:flex-end}
+  .sidebtns .ok{background:#f597e8;color:#17121c;border-radius:50%}
+  .sidebtns .no{background:#262b38;color:#fff;border-radius:50%}
+  .space-y-1\.5>*+*{margin-top:6px}
+  .space-y-1\.5 p{margin:0}
+  .italic{font-style:italic;color:#9ec5ff}
+  textarea.resize-none{width:100%;resize:none;background:transparent;color:inherit;border:0;outline:0;padding:4px;font:inherit;transition:all .15s}
+  .composer{display:flex;gap:8px}
+  .composer textarea{flex:1;background:rgba(0,0,0,.85);color:#e8eaf0;border:0;border-radius:24px;padding:12px 16px;height:48px;font:inherit}
+  .menu{position:absolute;z-index:60;min-width:200px;background:#20263a;border-radius:10px;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+  .menu button{display:flex;gap:8px;align-items:center;width:100%;background:none;border:0;color:#e8eaf0;padding:8px;border-radius:6px;text-align:left;font:inherit;cursor:pointer}
+  .menu button:hover{background:#2b3350}
+  .menu svg{width:16px;height:16px}
+  .toast{position:fixed;left:16px;bottom:16px;background:#2b3350;padding:10px 14px;border-radius:10px;z-index:70}
+  .toast button{margin-left:12px;background:none;color:#9ec5ff;border:0;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+  <div class="absolute inset-0 layer bg-cover bg-center blur-xl"></div>
+  <div class="absolute inset-0 layer bg-no-repeat bg-cover bg-left"></div>
+  <nav>Mock chat · Mira</nav>
+  <section class="container">
+    <div class="relative">
+      <div class="pointer-events-none absolute inset-0 mt-16 overflow-hidden imgbox">
+        <div class="absolute inset-0 flex justify-center imgwrap"><div class="flex-none"><img class="mx-auto h-full w-auto object-contain object-bottom" alt=""></div></div>
+      </div>
+      <div class="shade"></div>
+      <div class="chatcol">
+        <div class="scroller"><div data-testid="virtuoso-item-list" id="list"></div></div>
+        <div class="composer"><textarea placeholder="Message..." maxlength="2000"></textarea></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  /* ---------- generated artwork (SVG data URLs) ---------- */
+  const svg = (s) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+  const BG = svg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900"><defs>
+    <linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a6d"/><stop offset=".55" stop-color="#c2528f"/><stop offset="1" stop-color="#f7a46b"/></linearGradient></defs>
+    <rect width="1600" height="900" fill="url(#s)"/><circle cx="1180" cy="430" r="120" fill="#ffd9a0" opacity=".9"/>
+    <path d="M0 640 Q260 470 520 610 T1040 600 T1600 560 V900 H0Z" fill="#2a1f4d"/><path d="M0 720 Q300 600 620 700 T1250 690 T1600 680 V900 H0Z" fill="#171235"/>
+    <g fill="#fff" opacity=".8"><circle cx="200" cy="120" r="3"/><circle cx="520" cy="80" r="2"/><circle cx="880" cy="150" r="3"/><circle cx="1400" cy="90" r="2"/><circle cx="700" cy="220" r="2"/></g></svg>`);
+  const AVATAR = svg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><defs>
+    <linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7ee0c3"/><stop offset="1" stop-color="#3b82c4"/></linearGradient></defs>
+    <circle cx="512" cy="330" r="190" fill="url(#b)"/><path d="M130 1024 C130 720 300 600 512 600 C724 600 894 720 894 1024Z" fill="url(#b)"/>
+    <circle cx="440" cy="320" r="26" fill="#10223a"/><circle cx="584" cy="320" r="26" fill="#10223a"/><path d="M450 410 Q512 460 574 410" stroke="#10223a" stroke-width="16" fill="none" stroke-linecap="round"/></svg>`);
+
+  const layers = document.querySelectorAll('main > .layer');
+  layers.forEach((n) => { n.style.backgroundImage = `url("${BG}")`; });
+  document.querySelector('.imgwrap img').src = AVATAR;
+
+  /* ---------- the chat URL the extension expects ---------- */
+  history.replaceState(null, '', '/tavern/chat/00000000-0000-4000-8000-000000000001');
+
+  /* ---------- message list ---------- */
+  const ICON = {
+    dots: 'M6.75 12a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0ZM12.75 12a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0ZM18.75 12a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z',
+    check: 'm4.5 12.75 6 6 9-13.5',
+    x: 'M6 18 18 6M6 6l12 12',
+    pencil: 'm16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Z',
+    undo: 'M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3',
+    copy: 'M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75',
+  };
+  const icon = (d) => `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="${d}"/></svg>`;
+  const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+
+  const MESSAGE = [
+    'The library is quiet at this hour. Mira sits on the stairs of the east wing, a stack of old maps balanced on her knees, a pencil tucked behind her ear.',
+    '*Finally. Someone who knows where the real archive is.*',
+    '"You came after all," she says with a small grin. "I was starting to think the rain had talked you out of it."',
+    '*She slides one of the maps toward you and taps a spot marked with a tiny red star.*',
+    '"Here. This is where the lighthouse keeper hid the logbook. Do you want to go tonight, or wait until the storm passes?"',
+  ].join('\n\n');
+
+  function render(box, raw) {
+    box.innerHTML = '';
+    raw.split(/\n{2,}/).forEach((par) => {
+      const p = document.createElement('p');
+      p.className = 'space-x-1';
+      const m = /^\*([\s\S]*)\*$/.exec(par.trim());
+      p.innerHTML = m ? `<span class="space-x-1 italic text-chipText"><span>${esc(m[1])}</span></span>` : `<span>${esc(par)}</span>`;
+      box.append(p);
+    });
+  }
+
+  let raw = MESSAGE;
+  const list = document.getElementById('list');
+  const item = document.createElement('div');
+  item.setAttribute('data-index', '0');
+  item.setAttribute('data-item-index', '20000');
+  item.innerHTML = `
+    <div class="row">
+      <div class="card-in">
+        <div class="rounded-xl border backdrop-blur-sm">
+          <div class="card-body" style="width:100%">
+            <div class="head"><div><a href="/tavern/characters/mira-demo">Mira</a></div>
+              <div class="gap-4"><div class="rounded drop-shadow"><div><button type="button" data-prevent-progress="true">${icon(ICON.dots)}</button></div></div></div></div>
+            <div translate="yes" class="space-y-1.5 break-words"></div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  list.append(item);
+  const card = item.querySelector('.rounded-xl.border');
+  const textBox = item.querySelector('[translate]');
+  render(textBox, raw);
+
+  /* ---------- ⋯ menu, editor, ✓ / ✕, 4096 limit ---------- */
+  let menu = null;
+  const closeMenu = () => { menu?.remove(); menu = null; };
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+  document.addEventListener('click', (e) => { if (menu && !menu.contains(e.target) && !e.target.closest('[data-prevent-progress]')) closeMenu(); });
+
+  item.querySelector('button[data-prevent-progress]').addEventListener('click', (e) => {
+    if (menu) { closeMenu(); return; }
+    const r = e.currentTarget.getBoundingClientRect();
+    menu = document.createElement('div');
+    menu.setAttribute('data-floating-ui-focusable', '');
+    menu.className = 'menu';
+    menu.style.cssText = `top:${r.bottom + 6 + scrollY}px;left:${Math.max(8, r.right - 210)}px`;
+    [['Edit', ICON.pencil, startEdit], ['Revert', ICON.undo, closeMenu], ['Copy', ICON.copy, closeMenu]].forEach(([label, d, fn]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.innerHTML = icon(d) + `<span>${label}</span>`;
+      b.addEventListener('click', fn);
+      menu.append(b);
+    });
+    document.body.append(menu);
+  });
+
+  function toast(msg) {
+    document.querySelectorAll('.toast').forEach((t) => t.remove());
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.setAttribute('role', 'status');
+    t.innerHTML = `${esc(msg)}<button type="button">Dismiss</button>`;
+    t.querySelector('button').addEventListener('click', () => t.remove());
+    document.body.append(t);
+  }
+
+  function startEdit() {
+    closeMenu();
+    if (item.querySelector('textarea')) return;
+    card.classList.add('editing');
+    const ta = document.createElement('textarea');
+    ta.className = 'w-full max-w-full resize-none bg-transparent p-1 outline-0 transition-all';
+    ta.value = raw;
+    const fit = () => { ta.style.height = '0px'; ta.style.height = ta.scrollHeight + 'px'; };
+    ta.addEventListener('input', fit);
+    item.querySelector('[translate]').replaceWith(ta);
+    fit();
+
+    // ✕ / ✓ live OUTSIDE the card, in a sibling column aligned to the bottom — like on the real site
+    const side = document.createElement('div');
+    side.className = 'gap-4 sidebtns';
+    side.innerHTML = `<button type="button" class="no">${icon(ICON.x)}</button><button type="button" class="ok">${icon(ICON.check)}</button>`;
+    item.querySelector('.row').append(side);
+
+    const finish = (newRaw) => {
+      card.classList.remove('editing');
+      side.remove();
+      const box = document.createElement('div');
+      box.setAttribute('translate', 'yes');
+      box.className = 'space-y-1.5 break-words';
+      ta.replaceWith(box);
+      if (newRaw != null) setTimeout(() => render(box, newRaw), 500); // the real site repaints after ~0.5 s
+      else render(box, raw);
+    };
+    side.querySelector('.no').addEventListener('click', () => finish(null));
+    side.querySelector('.ok').addEventListener('click', () => {
+      const v = ta.value;
+      if (v.length > 4096) { toast("Couldn't edit this message, please try again"); return; } // same limit as Yodayo
+      raw = v;
+      finish(v);
+    });
+  }
+  /* the page URL was rewritten above, so the extension scripts below use root-relative paths */
+</script>
+
+<!-- the extension, loaded like a content script (same order as extension/manifest.json) -->
+<script src="/extension/src/core.js"></script>
+<script src="/extension/src/i18n.js"></script>
+<script src="/extension/src/locales/en.js"></script>
+<script src="/extension/src/locales/es.js"></script>
+<script src="/extension/src/visuals.js"></script>
+<script src="/extension/src/translate.js"></script>
+<script src="/extension/src/ui.js"></script>
+<script src="/extension/src/main.js"></script>
+</body>
+</html>
