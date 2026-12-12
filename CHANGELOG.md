@@ -2,6 +2,22 @@
 
 Each version has an English (`EN`) and a Spanish (`ES`) block; the release notes are built from them.
 
+## [1.3.0] - 2026-12-12
+
+### EN
+- **Locked messages are flagged up front.** When the site doesn't offer *Edit* on a message (the greeting in some chats, `/image` commands…), its 🌐 button turns into an amber globe with a padlock and the window says so before you start, instead of failing at the last step. You can still copy the message to read its translation.
+- **Fixed: translating older messages.** If the list had removed the message from the page while you were in your AI, the extension now scrolls back to it instead of answering that it can't find it. Undo does the same.
+- **Instant replies**: the text appears as it arrives, without the typing animation, and keeps loading while you are in another tab. On by default, switch it off in the new *Extras* tab.
+- **Download the chat history** as a JSON file, from the first message to the last (*Extras* tab).
+- **Use generated pictures directly**: *Use as background* and *Use as chat image* buttons on every picture generated in the chat.
+
+### ES
+- **Los mensajes bloqueados se avisan desde el principio.** Cuando el sitio no ofrece *Editar* en un mensaje (el saludo en algunos chats, los comandos `/image`…), su botón 🌐 pasa a ser un globo ámbar con candado y la ventana lo dice antes de empezar, en vez de fallar en el último paso. Puedes copiar el mensaje igualmente para leer su traducción.
+- **Corregido: traducir mensajes anteriores.** Si la lista había quitado el mensaje de la página mientras estabas en tu IA, la extensión ahora se desplaza hasta él en lugar de responder que no lo encuentra. Deshacer hace lo mismo.
+- **Respuestas al instante**: el texto aparece según llega, sin la animación de escritura, y sigue cargando aunque estés en otra pestaña. Viene activado y se apaga en la pestaña nueva *Extras*.
+- **Descarga el historial del chat** en un archivo JSON, del primer mensaje al último (pestaña *Extras*).
+- **Usa las imágenes generadas directamente**: botones *Usar de fondo* y *Usar de imagen del chat* en cada imagen generada en el chat.
+
 ## [1.2.0] - 2026-11-30
 
 ### EN

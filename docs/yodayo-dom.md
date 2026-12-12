@@ -82,10 +82,47 @@ In both chats `messages` is empty and the greeting is rendered from the characte
 Which action makes a greeting editable was not determined (sending a message would cost credits, so it was not tried).
 The extension detects the missing option and shows a warning (`NO_EDIT`); it never tries to work around it.
 
+## Which messages can be edited (`page.js`)
+
+The `Message` component's `isEditable` prop is the truth, and it can be read from the React fiber of the card (only from a
+script in the page's own world). Measured on 2026-12-12: `false` on `/image you` command messages (their ⋯ menu only has
+*Copy · Delete · Delete from here*) and on some greetings; `true` on normal user and character messages, including older
+ones and regenerated replies. `page.js` copies it to `data-yx-editable="0|1"` on each card when it receives the
+`yx:annotate` event, and the 🌐 button turns into a padlocked one on `0`.
+
+## The list is virtualized (`translate.js`)
+
+Only the messages near the screen exist in the DOM (2 to 4 at a time). `data-item-index` is stable (greeting `20000`,
+then `20001`…), so a message is remembered by that number and `locate()` scrolls `[data-testid="virtuoso-scroller"]`
+until it is mounted again. Never keep a reference to a card or item across an `await` that can redraw the list.
+
+## Replies and the typing animation (`page.js`)
+
+Replies arrive over the WebSocket `wss://api.yodayo.com/ws/v1/chat` (`generating`, `stream_message`,
+`stream_message_end`, `message`). The page then types them one character per `setTimeout(…, 10)` and only takes the next
+chunk when the animation of the current one ends, so a background tab (timers limited to one per second) stalls the
+reply. While typing, the message is rendered as `div[translate="no"].notranslate`; `page.js` runs those 10 ms timers
+through a `MessageChannel` only while that element exists. With the tab hidden the list may not mount the new message
+until you return (it doesn't use `requestAnimationFrame` then); it is drawn right away when you do.
+
+## API used by the history export (`export.js`)
+
+Base `https://api.yodayo.com/v1` (`api.moescape.ai` on moescape.ai), authenticated by cookie (`credentials: 'include'`).
+
+- `GET /chats/<id>`: chat, characters (with `char_greeting` and `greetings[]`), but not the messages in order.
+- `GET /chats/<id>/messages?limit=50&offset_uuid=<last uuid received>` (or `/chats/<id>/branches/<branch>/messages`):
+  newest first. The greeting is not one of them.
+- `message_variations` came back `null` even for a regenerated reply: discarded versions are not available.
+- Picture URLs are signed (`X-Goog-Expires=3599`): they stop working after about an hour.
+
+## Generated pictures (`ui.js`)
+
+They are not inside a card: `img[src*="text-to-images"]` (bucket on `storage.googleapis.com`, CORS allowed), with the ⋯
+button in the same `div.relative`. The *Use as…* buttons are added to that wrapper.
+
 ## Not observed yet
 
-- The user's own messages and variants / regenerations (swipes) were not examined; the 🌐 button is injected into every
-  card that has a ⋯ menu.
+- The history export, instant replies and the picture buttons were not tried on moescape.ai.
 
 ## Testing without an account
 

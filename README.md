@@ -11,8 +11,10 @@ A small browser extension that adds a few quality-of-life tools to the **Tavern 
 - 🌐 **Easy translation** of a character's messages: copy a ready-made prompt, paste your AI's translation back, and the extension edits and saves the message for you.
 - 🖼️ **Your own background** for each chat, with *cover / full / stretch* fitting, zoom and position, so the background is never cropped the wrong way again.
 - 🧑‍🎤 **Your own chat image** (the character picture) for each chat, with zoom, position and flip, or hide it entirely.
+- ⚡ **Instant replies** that keep loading while you are in another tab.
+- 💾 **Download the chat history** as a JSON file.
 
-Everything is stored **locally in your browser**. The extension only runs on yodayo.com and moescape.ai, has no server, no analytics and makes no network requests of its own.
+Everything is stored **locally in your browser**. The extension only runs on yodayo.com and moescape.ai, has no server and no analytics, and sends nothing anywhere else.
 
 > **Unofficial project.** It is not made, endorsed or supported by Yodayo / Moescape. Yodayo can change its website at any
 > time and that may break the extension until it is updated — please [open an issue](https://github.com/EderyRAV/Yodayo-extra-settings/issues) if it does.
@@ -75,9 +77,23 @@ zoom it, flip it, or hide it. Transparent PNG/WebP files look best.
 The extension opens the message's ⋯ → **Edit**, puts the translation in, and presses the ✓ for you. You can turn the
 automatic ✓ off, and **↩ Undo** restores the previous text.
 
+If the site doesn't let you edit a message (the greeting in some chats, `/image` commands…), its button shows up as an
+**amber globe with a padlock** and the window warns you before you start: you can copy it, but not save the translation.
+
 The prompt is fully editable in the panel. The default one asks the AI to keep `"…"` for dialogue and `*…*` for
 narration, which is how Yodayo formats messages. A few clean-ups are applied to the answer (all optional): no `—`, straight quotes,
 lines without `*` or `"` wrapped in `*…*`, and a stray code fence removed.
+
+### Generated pictures
+Every picture generated in the chat gets two buttons, **Use as background** and **Use as chat image**, so you don't
+have to download it and upload it again.
+
+### Extras
+- **Instant replies** (on by default): the text appears as it arrives, without the typing animation, and the reply keeps
+  loading when you switch to another tab.
+- **Download chat history (JSON)**: every message from the first one, with author and date, plus the greeting. The file
+  is created on your computer. Picture links expire after about an hour, and the site doesn't keep the replies you
+  discarded when regenerating.
 
 ## Languages
 
@@ -104,14 +120,20 @@ Pull requests with new languages are very welcome.
 | `clipboardWrite` | The "Copy prompt + message" button. |
 | `clipboardRead` | The "Paste" button that takes an image from your clipboard for the background / chat image. |
 
-No data leaves your browser. There are no remote scripts, no analytics and no accounts.
+No data is sent to third parties. There are no remote scripts, no analytics and no accounts. The only requests the
+extension makes go to the site you are on, when you ask for it: reading your chat (with your own session) to build the
+history file, and downloading a generated picture when you press *Use as…*.
+
+Instant replies need one small script running inside the page itself ([`page.js`](extension/src/page.js)): it skips the
+delay of the typing animation and reads whether each message can be edited.
 
 ## Known limitations
 
 - **4096 characters per message.** Yodayo refuses to save an edited message longer than that. The extension checks the length
   first and, if the translation is too long, offers a prompt to ask your AI to shorten it.
-- **The first message is sometimes locked.** In some chats Yodayo does not offer *Edit* on the character's greeting
-  (its ⋯ menu only has *Branch from here* and *Copy*). The extension warns you; it cannot translate that message.
+- **Some messages are locked.** In some chats Yodayo does not offer *Edit* on the character's greeting, and it never does
+  on `/image` commands. The extension flags them with a padlock; a translation can't be saved there.
+- **A reply that finishes while the tab is hidden** is drawn the moment you come back.
 - **Yodayo updates.** The extension reads the page's structure (see [`docs/yodayo-dom.md`](docs/yodayo-dom.md)); a redesign can break it.
 - Your images are stored in the browser, so they are not shared between browsers or computers, and clearing the
   extension's data removes them. Settings are saved per chat, so a chat you customize on yodayo.com is also customized on moescape.ai.
@@ -126,6 +148,7 @@ extension/        the extension (manifest, icons, _locales/, src/)
   src/i18n.js       translations engine         src/locales/    one file per language
   src/visuals.js    background + chat image     src/translate.js  message editing
   src/ui.js         panel and window (Shadow DOM)               src/main.js      startup, route tracking
+  src/export.js     chat history to JSON                        src/page.js      runs in the page: instant replies
 tools/build.py    checks + packages for each browser
 docs/             install guides, notes on Yodayo's page structure
 tests/fixture/    a mock chat page to try the extension without an account

@@ -17,6 +17,14 @@
     'tab.background': 'Background',
     'tab.chatImage': 'Chat image',
     'tab.translate': 'Translate',
+    'tab.extras': 'Extras',
+
+    // --- extras tab
+    'x.instant': 'Instant replies (no typing animation, keeps loading when you switch tabs)',
+    'x.export': 'Download chat history (JSON)',
+    'x.exportNote': 'Saves every message from the beginning. The file is created on your computer. Picture links expire after about an hour: download the pictures you want to keep.',
+    'x.exporting': 'Reading the history… {n} messages',
+    'x.exported': '✔ Saved {file} ({n} messages)',
 
     // --- background tab
     'bg.customize': "Customize this chat's background",
@@ -42,6 +50,10 @@
     'slot.original': 'Site default',
     'slot.hint': 'Click here and paste an image (Ctrl+V), or drag one onto it',
 
+    // --- buttons on the chat's generated pictures
+    'pic.background': 'Use as background',
+    'pic.chatImage': 'Use as chat image',
+
     // --- toasts
     'toast.imageSaved': 'Image saved for this chat',
     'toast.imageError': "Couldn't read or save that image",
@@ -65,6 +77,9 @@
 
     // --- translation window
     'btn.translate': 'Translate this message (Yodayo Extra Settings)',
+    'btn.translateLocked': "Yodayo doesn't let you edit this message: you can copy its translation but not save it",
+    'pop.locked': "⚠ Yodayo doesn't let you edit this message, so the translation can't be saved into it. You can still copy it (step 1) to read it in your AI.",
+    'pop.finding': 'Looking for the message…',
     'pop.title': 'Translate message',
     'pop.titleBy': 'Translate message from {author}',
     'pop.copy': '1 · Copy prompt + message',
@@ -94,6 +109,9 @@
     'err.noMenu': "The ⋯ menu didn't open.",
     'err.noEdit': 'Yodayo offers no Edit option for this message (its menu only has: {names}). In some chats Yodayo locks the character\'s first message, so it can\'t be translated there.',
     'err.noTextarea': 'Edit was pressed but the editor did not appear.',
+    'err.locked': "Yodayo doesn't let you edit this message, so the translation can't be saved into it.",
+    'err.noChat': 'Open a chat first.',
+    'err.export': "Yodayo didn't return the history (error {status}). Reload the page and try again.",
     'err.noCheck': "Couldn't find the ✓ button to save. The text is in the editor: save it by hand.",
     'err.tooLong': 'The translation has {n} characters and Yodayo only accepts up to {max} per message. Shorten it (use the button below to ask your AI to summarize it).',
     'err.rejected': 'Yodayo rejected the change ("Couldn\'t edit this message"). The message was left as it was; your text is still here. Length sent: {n}/{max}.',

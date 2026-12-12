@@ -17,6 +17,14 @@
     'tab.background': 'Fondo',
     'tab.chatImage': 'Imagen del chat',
     'tab.translate': 'Traducir',
+    'tab.extras': 'Extras',
+
+    // --- extras tab
+    'x.instant': 'Respuestas al instante (sin animación de escritura y sin pausarse al cambiar de pestaña)',
+    'x.export': 'Descargar el historial del chat (JSON)',
+    'x.exportNote': 'Guarda todos los mensajes desde el principio. El archivo se crea en tu equipo. Los enlaces de las imágenes caducan en cerca de una hora: descarga las que quieras conservar.',
+    'x.exporting': 'Leyendo el historial… {n} mensajes',
+    'x.exported': '✔ Guardado {file} ({n} mensajes)',
 
     // --- background tab
     'bg.customize': 'Personalizar el fondo de este chat',
@@ -42,6 +50,10 @@
     'slot.original': 'Original del sitio',
     'slot.hint': 'Haz clic aquí y pega una imagen (Ctrl+V), o arrástrala encima',
 
+    // --- buttons on the chat's generated pictures
+    'pic.background': 'Usar de fondo',
+    'pic.chatImage': 'Usar de imagen del chat',
+
     // --- toasts
     'toast.imageSaved': 'Imagen guardada para este chat',
     'toast.imageError': 'No pude leer ni guardar esa imagen',
@@ -65,6 +77,9 @@
 
     // --- translation window
     'btn.translate': 'Traducir este mensaje (Yodayo Extra Settings)',
+    'btn.translateLocked': 'Yodayo no deja editar este mensaje: puedes copiarlo para traducirlo, pero no guardar la traducción',
+    'pop.locked': '⚠ Yodayo no deja editar este mensaje, así que la traducción no se puede guardar en él. Puedes copiarlo (paso 1) para leerlo en tu IA.',
+    'pop.finding': 'Buscando el mensaje…',
     'pop.title': 'Traducir mensaje',
     'pop.titleBy': 'Traducir mensaje de {author}',
     'pop.copy': '1 · Copiar prompt + mensaje',
@@ -94,6 +109,9 @@
     'err.noMenu': 'El menú de los 3 puntos no se abrió.',
     'err.noEdit': 'Yodayo no ofrece la opción Edit en este mensaje (su menú solo trae: {names}). En algunos chats Yodayo bloquea el primer mensaje del personaje, y ahí no se puede traducir.',
     'err.noTextarea': 'Se pulsó Edit pero no apareció el editor.',
+    'err.locked': 'Yodayo no deja editar este mensaje, así que la traducción no se puede guardar en él.',
+    'err.noChat': 'Primero abre un chat.',
+    'err.export': 'Yodayo no devolvió el historial (error {status}). Recarga la página y vuelve a intentar.',
     'err.noCheck': 'No encontré el botón ✓ para guardar. El texto quedó en el editor: guárdalo a mano.',
     'err.tooLong': 'La traducción tiene {n} caracteres y Yodayo solo acepta hasta {max} por mensaje. Acórtala (usa el botón de abajo para pedirle a tu IA que la resuma).',
     'err.rejected': 'Yodayo rechazó el cambio ("Couldn\'t edit this message"). El mensaje quedó como estaba; tu texto sigue aquí. Longitud enviada: {n}/{max}.',

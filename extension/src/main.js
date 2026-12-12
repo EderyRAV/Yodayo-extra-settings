@@ -23,6 +23,7 @@
     if (!YX.state.chatId) return;
     YX.visuals.apply();
     YX.translate.scan();
+    YX.ui.scanPictures();
   }
   const refreshSoon = YX.debounce(refresh, 120);
 
@@ -43,6 +44,12 @@
   // 3) Safety net: every 1.5 s re-check the route and re-apply (everything is idempotent)
   const timer = setInterval(() => { syncRoute().then(refresh); }, 1500);
   YX.onDispose(() => clearInterval(timer));
+
+  // The page script reads the "instant replies" switch from <html>.
+  const paintInstant = () => document.documentElement.setAttribute('data-yx-instant', YX.state.global.instant === false ? 'off' : 'on');
+  YX.bus.addEventListener('chat-loaded', paintInstant);
+  YX.bus.addEventListener('settings-changed', paintInstant);
+  YX.onDispose(() => document.documentElement.removeAttribute('data-yx-instant'));
 
   // 4) Changes made from another Yodayo tab (ignore the ones we just wrote ourselves)
   YX.store.onChange((keys) => {

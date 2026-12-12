@@ -10,7 +10,7 @@
     try { prev.dispose(); } catch (e) { /* noop */ }
   }
 
-  const YX = (globalThis.__YX = { version: '1.2.0', _disposers: [] });
+  const YX = (globalThis.__YX = { version: '1.3.0', _disposers: [] });
   YX.onDispose = (fn) => YX._disposers.push(fn);
   YX.dispose = () => {
     YX._disposers.splice(0).forEach((fn) => { try { fn(); } catch (e) { /* noop */ } });
@@ -165,6 +165,7 @@
     straightQuotes: true, // “ ” → "
     wrapNarration: true,  // lines with no * or " → *line*
     unfence: true,        // strip ``` when you paste a code block
+    instant: true,        // draw replies as they arrive (no typewriter, keeps going in a background tab)
   });
 
   // NOTE: the stored keys keep their original names ("fondo" = Spanish for "background") so that

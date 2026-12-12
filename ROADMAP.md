@@ -8,6 +8,7 @@ Ideas, not promises. Open an [issue](https://github.com/EderyRAV/Yodayo-extra-se
 - ✅ English and Spanish interface, switchable live (1.1)
 - ✅ Packages for Chromium browsers and Firefox on Windows, macOS and Linux (1.1)
 - ✅ moescape.ai support, including its Spanish `/es/` site (1.2)
+- ✅ Locked messages flagged, instant replies, chat history to JSON and one-click use of generated pictures (1.3)
 
 ## Next
 - **Choose the target language** of the translation prompt (today the default prompt translates into the interface

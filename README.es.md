@@ -11,8 +11,10 @@ Una pequeña extensión para el navegador que añade herramientas útiles a los 
 - 🌐 **Traducción fácil** de los mensajes de un personaje: copias un prompt ya preparado, pegas la traducción de tu IA y la extensión edita y guarda el mensaje por ti.
 - 🖼️ **Tu propio fondo** para cada chat, con ajuste *cubrir / completa / estirar*, zoom y posición, para que el fondo nunca vuelva a verse cortado.
 - 🧑‍🎤 **Tu propia imagen del chat** (la del personaje) en cada chat, con zoom, posición y volteo, o puedes ocultarla.
+- ⚡ **Respuestas al instante** que siguen cargando aunque estés en otra pestaña.
+- 💾 **Descarga del historial del chat** en un archivo JSON.
 
-Todo se guarda **localmente en tu navegador**. La extensión solo funciona en yodayo.com y moescape.ai, no tiene servidor ni analíticas y no hace conexiones de red por su cuenta.
+Todo se guarda **localmente en tu navegador**. La extensión solo funciona en yodayo.com y moescape.ai, no tiene servidor ni analíticas y no envía nada a ningún otro sitio.
 
 > **Proyecto no oficial.** No está hecho, respaldado ni soportado por Yodayo / Moescape. Yodayo puede cambiar su web en cualquier
 > momento y eso puede romper la extensión hasta que se actualice: si pasa, [abre un issue](https://github.com/EderyRAV/Yodayo-extra-settings/issues).
@@ -75,9 +77,23 @@ amplíala, voltéala u ocúltala. Los PNG/WebP con fondo transparente quedan mej
 La extensión abre el ⋯ → **Edit** del mensaje, escribe la traducción y pulsa el ✓ por ti. Puedes desactivar el ✓ automático,
 y **↩ Deshacer** restaura el texto anterior.
 
+Si el sitio no deja editar un mensaje (el saludo en algunos chats, los comandos `/image`…), su botón aparece como un
+**globo ámbar con candado** y la ventana te avisa antes de empezar: puedes copiarlo, pero no guardar la traducción.
+
 El prompt es totalmente editable en el panel. El de fábrica le pide a la IA que use `"…"` para los diálogos y `*…*` para la
 narración, que es como Yodayo da formato a los mensajes. A la respuesta se le aplican algunas limpiezas (todas opcionales): sin `—`,
 comillas rectas, líneas sin `*` ni `"` envueltas en `*…*` y se quita un bloque de código sobrante.
+
+### Imágenes generadas
+Cada imagen generada en el chat tiene dos botones, **Usar de fondo** y **Usar de imagen del chat**, así no hace falta
+descargarla y volver a subirla.
+
+### Extras
+- **Respuestas al instante** (activado de fábrica): el texto aparece según llega, sin la animación de escritura, y la
+  respuesta sigue cargando aunque cambies de pestaña.
+- **Descargar el historial del chat (JSON)**: todos los mensajes desde el primero, con autor y fecha, más el saludo. El
+  archivo se crea en tu equipo. Los enlaces de las imágenes caducan en cerca de una hora, y el sitio no conserva las
+  respuestas que descartaste al regenerar.
 
 ## Idiomas
 
@@ -104,14 +120,20 @@ Los pull requests con idiomas nuevos son muy bienvenidos.
 | `clipboardWrite` | El botón «Copiar prompt + mensaje». |
 | `clipboardRead` | El botón «Pegar» que toma una imagen de tu portapapeles para el fondo / la imagen del chat. |
 
-Ningún dato sale de tu navegador. No hay scripts remotos, ni analíticas, ni cuentas.
+No se envía ningún dato a terceros. No hay scripts remotos, ni analíticas, ni cuentas. Las únicas peticiones que hace
+la extensión van al propio sitio en el que estás y solo cuando tú lo pides: leer tu chat (con tu sesión) para armar el
+archivo del historial y descargar una imagen generada al pulsar *Usar de…*.
+
+Las respuestas al instante necesitan un pequeño script dentro de la propia página ([`page.js`](extension/src/page.js)):
+salta la espera de la animación de escritura y lee si cada mensaje se puede editar.
 
 ## Limitaciones conocidas
 
 - **4096 caracteres por mensaje.** Yodayo no guarda un mensaje editado más largo. La extensión comprueba la longitud antes y, si la
   traducción es demasiado larga, te ofrece un prompt para pedirle a tu IA que la acorte.
-- **El primer mensaje a veces está bloqueado.** En algunos chats Yodayo no ofrece *Edit* en el saludo del personaje
-  (su menú ⋯ solo tiene *Branch from here* y *Copy*). La extensión te avisa; ese mensaje no se puede traducir.
+- **Algunos mensajes están bloqueados.** En algunos chats Yodayo no ofrece *Editar* en el saludo del personaje, y nunca en
+  los comandos `/image`. La extensión los marca con un candado; ahí no se puede guardar una traducción.
+- **Una respuesta que termina con la pestaña oculta** se dibuja en cuanto vuelves.
 - **Actualizaciones de Yodayo.** La extensión lee la estructura de la página (ver [`docs/yodayo-dom.md`](docs/yodayo-dom.md), en inglés); un rediseño puede romperla.
 - Tus imágenes se guardan en el navegador, así que no se comparten entre navegadores u ordenadores, y borrar los datos de la
   extensión las elimina. Los ajustes se guardan por chat, así que un chat que personalices en yodayo.com también queda personalizado en moescape.ai.
@@ -126,6 +148,7 @@ extension/        la extensión (manifest, iconos, _locales/, src/)
   src/i18n.js       motor de traducciones        src/locales/    un archivo por idioma
   src/visuals.js    fondo + imagen del chat      src/translate.js  edición de mensajes
   src/ui.js         panel y ventana (Shadow DOM)                  src/main.js      arranque y seguimiento de rutas
+  src/export.js     historial del chat a JSON                     src/page.js      dentro de la página: respuestas al instante
 tools/build.py    comprobaciones + paquetes para cada navegador
 docs/             guías de instalación, notas sobre la estructura de Yodayo
 tests/fixture/    una página de chat de prueba para probar la extensión sin cuenta

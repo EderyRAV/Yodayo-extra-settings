@@ -57,6 +57,7 @@ input[type=range]{width:100%;accent-color:#f597e8;margin:0}
 .ta:focus{outline:1px solid #f597e8;border-color:#f597e8}
 .status{min-height:18px;font-size:12px;line-height:1.35;color:#b6bdcd}
 .status.ok{color:#7be0a6}.status.err{color:#ff8f8f}.status.info{color:#9ec5ff}
+.warn{font-size:12px;line-height:1.4;color:#ffd08a;background:rgba(232,145,24,.14);border:1px solid #e89118;border-radius:8px;padding:8px 10px}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#20263a;color:#fff;border:1px solid #3a4156;padding:8px 14px;border-radius:10px;font-size:12.5px;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:80vw}
 .toast.err{border-color:#ff8f8f}
 `;
@@ -212,6 +213,52 @@ input[type=range]{width:100%;accent-color:#f597e8;margin:0}
         bDel, file));
   }
 
+  /* ------------------------------------------------------------------ buttons on the chat's generated pictures */
+  const GENERATED = '[data-testid="virtuoso-item-list"] img[src*="text-to-images"]';
+  const PICTURE_CSS = `
+    .yx-picbar{position:absolute;left:6px;right:6px;bottom:6px;display:flex;flex-wrap:wrap;gap:4px;z-index:1}
+    .yx-picbtn{border:1px solid rgba(245,151,232,.75);background:rgba(17,20,28,.84);color:#fff;border-radius:8px;padding:3px 8px;
+      font:600 11.5px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
+    .yx-picbtn:hover{background:#f597e8;color:#17121c}
+    .yx-picbtn:disabled{opacity:.6;cursor:default}
+  `;
+  const removePictureBars = () => document.querySelectorAll('.yx-picbar').forEach((n) => n.remove());
+
+  async function usePicture(slot, img, button) {
+    button.disabled = true;
+    try {
+      const res = await fetch(img.src, { credentials: 'omit' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      await setSlotImage(slot, await res.blob());
+    } catch (e) {
+      YX.log('picture', e);
+      toast(t('toast.imageError'), 'err');
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  function scanPictures() {
+    if (!YX.state.chatId) return;
+    if (!document.getElementById('yx-picture-css')) {
+      document.head.append(el('style', { id: 'yx-picture-css', 'data-yx-own': 'css', text: PICTURE_CSS }));
+    }
+    document.querySelectorAll(GENERATED).forEach((img) => {
+      const frame = img.parentElement;
+      if (frame.querySelector(':scope > .yx-picbar')) return;
+      const button = (slot, label) => {
+        const b = el('button', { type: 'button', class: 'yx-picbtn', text: label });
+        b.addEventListener('click', (e) => {
+          e.preventDefault(); e.stopPropagation(); // the picture itself opens a viewer
+          usePicture(slot, frame.querySelector('img'), b);
+        });
+        return b;
+      };
+      frame.append(el('div', { class: 'yx-picbar', 'data-yx-own': 'btn' },
+        button('fondo', t('pic.background')), button('chat', t('pic.chatImage'))));
+    });
+  }
+
   /* ------------------------------------------------------------------ settings panel */
   const saveGlobal = () => YX.cfg.saveGlobal(YX.state.global);
   const touch = () => YX.chatChanged();
@@ -275,7 +322,26 @@ input[type=range]{width:100%;accent-color:#f597e8;margin:0}
         el('button', { class: 'btn pri', text: t('tr.translateLast'), onclick: () => openTranslate(YX.translate.lastCharacterCard()) }),
         undoBtn));
 
-    const panes = { fondo: paneFondo, chat: paneImg, tr: paneTr };
+    const exportStatus = el('div', { class: 'status' });
+    const exportBtn = el('button', { class: 'btn pri', text: t('x.export') });
+    exportBtn.addEventListener('click', async () => {
+      const say = (msg, kind) => { exportStatus.textContent = msg; exportStatus.className = `status ${kind}`; };
+      exportBtn.disabled = true;
+      say(t('x.exporting', { n: 0 }), 'info');
+      try {
+        const r = await YX.exporter.exportChat((n) => say(t('x.exporting', { n }), 'info'));
+        say(t('x.exported', { file: r.fileName, n: r.count }), 'ok');
+      } catch (e) {
+        say(e.message || String(e), 'err');
+      } finally {
+        exportBtn.disabled = false;
+      }
+    });
+    const paneExtras = el('div', { class: 'body' },
+      el('div', { class: 'sec' }, toggle(t('x.instant'), () => g().instant !== false, (v) => { g().instant = v; saveGlobal(); YX.emit('settings-changed'); })),
+      el('div', { class: 'sec' }, el('div', { class: 'note', text: t('x.exportNote') }), exportBtn, exportStatus));
+
+    const panes = { fondo: paneFondo, chat: paneImg, tr: paneTr, extras: paneExtras };
     const tabBtns = {};
     const tabs = el('div', { class: 'tabs' });
     const show = (name) => {
@@ -283,7 +349,7 @@ input[type=range]{width:100%;accent-color:#f597e8;margin:0}
       Object.entries(tabBtns).forEach(([k, b]) => b.classList.toggle('on', k === name));
       try { sessionStorage.setItem('yx-tab', name); } catch (e) { /* noop */ }
     };
-    [['fondo', t('tab.background')], ['chat', t('tab.chatImage')], ['tr', t('tab.translate')]].forEach(([k, label]) => {
+    [['fondo', t('tab.background')], ['chat', t('tab.chatImage')], ['tr', t('tab.translate')], ['extras', t('tab.extras')]].forEach(([k, label]) => {
       tabBtns[k] = el('button', { class: 'tab', text: label, onclick: () => show(k) });
       tabs.append(tabBtns[k]);
     });
@@ -302,7 +368,7 @@ input[type=range]{width:100%;accent-color:#f597e8;margin:0}
     const head = el('div', { class: 'head' },
       el('div', { style: { flex: '1', minWidth: '0' } }, el('div', { class: 'ttl', text: `Yodayo Extra Settings v${YX.version}` }), subtitle),
       langSel, closeBtn);
-    const box = el('div', { class: 'box', style: { top: '70px', right: '12px' }, hidden: true }, head, tabs, paneFondo, paneImg, paneTr);
+    const box = el('div', { class: 'box', style: { top: '70px', right: '12px' }, hidden: true }, head, tabs, paneFondo, paneImg, paneTr, paneExtras);
     makeDraggable(box, head);
     let initial = 'fondo';
     try { initial = sessionStorage.getItem('yx-tab') || 'fondo'; } catch (e) { /* noop */ }
@@ -337,12 +403,35 @@ input[type=range]{width:100%;accent-color:#f597e8;margin:0}
     const auto = toggle(t('tr.autoSave'), () => YX.state.global.autoSave, (v) => { YX.state.global.autoSave = v; saveGlobal(); sync(); });
     syncs.push(() => { btnApply.textContent = YX.state.global.autoSave ? t('pop.apply') : t('pop.applyNoSave'); });
 
-    const all = [btnCopy, btnApply, btnUndo];
-    const setBusy = (b) => all.forEach((x) => { x.disabled = b; });
+    // Shown before anything else when Yodayo won't let the translation be saved into the message.
+    const warn = el('div', { class: 'warn', text: t('pop.locked'), hidden: true });
+    let busy = false;
+    let locked = false;
+    const paintBusy = () => {
+      btnCopy.disabled = busy;
+      btnUndo.disabled = busy;
+      btnApply.disabled = busy || locked;
+    };
+    const setBusy = (b) => { busy = b; paintBusy(); };
+    syncs.push(() => {
+      const card = YX.translate.resolveCard(target);
+      if (card) locked = YX.translate.isLocked(card);
+      else if (!target) locked = false;
+      warn.hidden = !locked;
+      paintBusy();
+    });
+
+    /** The target message, scrolling to it if the list has dropped it from the page. */
+    async function findTarget() {
+      if (!YX.translate.resolveCard(target)) setStatus(t('pop.finding'), 'info');
+      const card = await YX.translate.locate(target);
+      if (!card) setStatus(t('pop.msgNotFound'), 'err');
+      return card;
+    }
 
     btnCopy.addEventListener('click', async () => {
-      const card = YX.translate.resolveCard(target);
-      if (!card) return setStatus(t('pop.msgNotFound'), 'err');
+      const card = await findTarget();
+      if (!card) return;
       const text = YX.translate.getMessageText(card);
       if (!text) return setStatus(t('pop.cantRead'), 'err');
       const ok = await YX.copyText(YX.translate.buildPrompt(text));
@@ -350,8 +439,9 @@ input[type=range]{width:100%;accent-color:#f597e8;margin:0}
     });
 
     async function run(raw) {
-      const card = YX.translate.resolveCard(target);
-      if (!card) return setStatus(t('pop.msgNotFound'), 'err');
+      if (busy || locked) return;
+      const card = await findTarget();
+      if (!card) return;
       const cleaned = YX.translate.clean(raw);
       if (!cleaned.trim()) return setStatus(t('pop.empty'), 'err');
       ta.value = cleaned;
@@ -388,7 +478,7 @@ input[type=range]{width:100%;accent-color:#f597e8;margin:0}
     const box = el('div', { class: 'box', style: { top: '70px', left: '64px' }, hidden: true },
       head,
       el('div', { class: 'body' },
-        btnCopy, ta, counter,
+        warn, btnCopy, ta, counter,
         el('div', { class: 'btns' }, btnApply, btnUndo, btnShorten),
         auto, status));
     makeDraggable(box, head);
@@ -434,7 +524,7 @@ input[type=range]{width:100%;accent-color:#f597e8;margin:0}
 
   function mount() {
     build();
-    YX.onDispose(() => host?.remove());
+    YX.onDispose(() => { host?.remove(); removePictureBars(); document.getElementById('yx-picture-css')?.remove(); });
   }
 
   /** Redraws the whole UI (used when the language changes), keeping the panel open if it was. */
@@ -458,7 +548,8 @@ input[type=range]{width:100%;accent-color:#f597e8;margin:0}
     if (!YX.state.chatId) { panel.box.hidden = true; pop.box.hidden = true; fab.classList.remove('on'); }
     sync();
   });
-  YX.bus.addEventListener('lang-changed', rebuild);
+  YX.bus.addEventListener('lang-changed', () => { rebuild(); removePictureBars(); scanPictures(); });
+  YX.bus.addEventListener('lock-changed', () => { if (host && !pop.box.hidden) sync(); });
 
-  YX.ui = { mount, sync, toast, openTranslate, isMounted: () => !!host?.isConnected };
+  YX.ui = { mount, sync, toast, openTranslate, scanPictures, isMounted: () => !!host?.isConnected };
 })();
